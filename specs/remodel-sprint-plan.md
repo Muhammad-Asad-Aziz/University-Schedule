@@ -24,7 +24,7 @@ Each sprint is independently buildable and verifiable. Apply the project Definit
 | 3 | `/new-sprint sprint-03-exams-and-modals` | `specs/sprint-03-exams-and-modals.md` | Exam Tracker, exam cards/banner/pills, and the remaining dialogs (exam import, cheatsheet, calculator, account, conflict, shortcuts) finished in the same system. | Sprint 2 | `NFR-014`-`NFR-017`, `BR-009`; FR-028-FR-071; STS TC-040-TC-085 regression, TC-100-TC-104 (exam/modal parts) |
 | 4 | `/new-sprint sprint-04-accessibility-qa-release` | `specs/sprint-04-accessibility-qa-release.md` | Modal focus management, keyboard-reschedule decision, copy/README pass, version and cache hygiene, full responsive/a11y/antislop gate, docs closure, release build. | Sprint 3 | `NFR-018`, `NFR-005`, `BR-009`; `D-07`, `D-08`, `D-12`; STS TC-085, TC-100-TC-104 |
 
-Sprint 1 passed Gate 2 verification on 2026-12-25 (evidence in `specs/sprint-01-de-slop-foundation.md` and `docs/STS.md` §6.2); Gate 3 commit/push/deploy is pending approval. Sprints 2–4 remain planned.
+Sprint 1 passed Gate 2 verification on 2026-12-25 (evidence in `specs/sprint-01-de-slop-foundation.md` and `docs/STS.md` §6.2), shipped in commit `6d4fb17` pushed to `origin/main`, and was verified live on GitHub Pages the same day. Sprints 2–4 remain planned.
 
 ### Cross-sprint definition of done
 

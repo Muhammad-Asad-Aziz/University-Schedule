@@ -1,6 +1,6 @@
 # Sprint 1 - De-slop foundation (contracts, markup, runtime hygiene)
 
-**Status:** Complete (2026-12-25; Gate 2 verified — Gate 3 commit/push/deploy awaiting approval)
+**Status:** Complete — deployed (2026-12-25; commit `6d4fb17` pushed to `origin/main` and verified on GitHub Pages)
 **Type:** De-slopification (no visual redesign)
 **Depends on:** None
 **Blocks:** Sprints 2-4
@@ -71,3 +71,10 @@ Remove the structural and runtime slop that would either mislead the redesign or
 - Controlled browser mock: conflict opens with both badges `Conflict`/`.status-conflict`, copies untouched; Escape/backdrop keeps `Conflict` and next sync reopens; Use cloud / Upload local / Merge finish on real `Synced` results; storage-failure branches show `Not saved`, no success toast, revision unchanged/rolled back.
 - Storage-failure harness: error toast, sticky `Not saved`, pending/revision not advanced, recovery save clears failure; canonical-equality harness: nested reordered objects equal, changed values/array order differ, undefined handling as specified; service-worker update harness: `SKIP_WAITING` handled, v15→v16 cache switch, single reload (`1→2→2`), zero console errors.
 - No npm dependencies, localStorage keys, global variables, or test runner added. Live Supabase PK/unique constraint/RLS (`D-02`) remains open/unverified.
+
+## Gate 4 — production deployment verification (2026-12-25)
+
+- Commit `6d4fb17` (`Complete Sprint 1 de-slop foundation`) pushed to `origin/main`; GitHub Pages deployment confirmed live.
+- `https://muhammad-asad-aziz.github.io/University-Schedule/` serves `styles.min.css?v=14`, `app.min.js?v=14`, and `service-worker.js` with `schedule-maker-v14` plus the `SKIP_WAITING` message handler; CSS/JS/SW URLs returned HTTP 200.
+- Live Chromium smoke at 1440×900 and 375×812: active service worker (`activated`, no waiting/installing worker), sole cache `schedule-maker-v14`, seeded Blank and Computer Engineering profiles present, 9 class blocks / 9 agenda items on the seeded timetable, grid at 1440 and agenda at 375, no horizontal overflow, status `Saved locally`, zero console errors or warnings.
+- Local magic-link redirect caveat: the app passes the current URL as `emailRedirectTo`; the localhost origin must be added to Supabase Auth **Redirect URLs** (e.g. `http://localhost:3000/**`) or Supabase falls back to the production Site URL. This is external dashboard configuration, not a code change; `D-02` remains open.
