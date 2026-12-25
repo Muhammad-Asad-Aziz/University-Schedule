@@ -65,11 +65,10 @@
 
     let supabaseClient = null;
     let currentUser = null;
-    let lastKnownRevision = parseInt(localStorage.getItem(REVISION_KEY) || "0", 10);
-    let hasPendingChanges = localStorage.getItem(PENDING_KEY) === "true";
+    let lastKnownRevision = parseInt(readStorageValue(REVISION_KEY) || "0", 10);
+    let hasPendingChanges = readStorageValue(PENDING_KEY) === "true";
     let currentSyncStatus = "Saved locally";
     let syncDebounceTimer = null;
-    let pendingConflictRemoteRow = null;
 
     function pad(n){ return String(n).padStart(2,"0"); }
     function toMinutes(str){ const [h,m] = str.split(":").map(Number); return h*60+m; }
@@ -130,11 +129,72 @@
     }
 
     // --------- Storage ---------
+    function readStorageValue(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (err) {
+        console.warn("Could not read local storage:", err);
+        return null;
+      }
+    }
+
+    function writeStorageValue(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (err) {
+        console.warn("Could not write local storage:", err);
+        return false;
+      }
+    }
+
+    function removeStorageValue(key) {
+      try {
+        localStorage.removeItem(key);
+        return true;
+      } catch (err) {
+        console.warn("Could not remove local storage:", err);
+        return false;
+      }
+    }
+
+    function showStorageFailure() {
+      showToast("Couldn't save changes in this browser.");
+      updateSyncStatusUI("Not saved");
+    }
+
+    function clearStorageFailureStatus() {
+      if (currentSyncStatus === "Not saved") {
+        currentSyncStatus = "";
+      }
+    }
+
+    function persistSyncState(revision) {
+      const previousRevisionStored = readStorageValue(REVISION_KEY);
+      if (!writeStorageValue(REVISION_KEY, String(revision))) {
+        showStorageFailure();
+        return false;
+      }
+      if (!writeStorageValue(PENDING_KEY, "false")) {
+        if (previousRevisionStored === null) {
+          removeStorageValue(REVISION_KEY);
+        } else if (!writeStorageValue(REVISION_KEY, previousRevisionStored)) {
+          console.warn("Could not restore local revision after failed sync-state write.");
+        }
+        showStorageFailure();
+        return false;
+      }
+      lastKnownRevision = revision;
+      hasPendingChanges = false;
+      clearStorageFailureStatus();
+      return true;
+    }
+
     function load(){
       try{
-        profiles = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        activeProfileId = localStorage.getItem(ACTIVE_KEY);
-        prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || { time24: false, darkMode: false, showWeekends: false };
+        profiles = JSON.parse(readStorageValue(STORAGE_KEY)) || {};
+        activeProfileId = readStorageValue(ACTIVE_KEY);
+        prefs = JSON.parse(readStorageValue(PREFS_KEY)) || { time24: false, darkMode: false, showWeekends: false };
         if(prefs.time24 === undefined) prefs.time24 = false;
         if(prefs.darkMode === undefined) prefs.darkMode = false;
         if(prefs.showWeekends === undefined) prefs.showWeekends = false;
@@ -146,7 +206,7 @@
         save();
       } else {
         const BADGES_MIGRATED_KEY = "scheduleMaker.badgesMigrated.v1";
-        if (!localStorage.getItem(BADGES_MIGRATED_KEY)) {
+        if (!readStorageValue(BADGES_MIGRATED_KEY)) {
           // One-time upgrade for initial preloaded CE classes if they lack badges
           const defaultBadgesByCode = {
             "LNG": "General",
@@ -171,10 +231,14 @@
               });
             }
           });
+          let migratedStored = true;
           if (updated) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+            migratedStored = writeStorageValue(STORAGE_KEY, JSON.stringify(profiles));
           }
-          localStorage.setItem(BADGES_MIGRATED_KEY, "true");
+          if (migratedStored) {
+            migratedStored = writeStorageValue(BADGES_MIGRATED_KEY, "true");
+          }
+          if (!migratedStored) showStorageFailure();
         }
       }
       if(!profiles[activeProfileId]){
@@ -183,12 +247,15 @@
       loadExams();
     }
     function save(){
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-      localStorage.setItem(ACTIVE_KEY, activeProfileId);
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-
+      if (!writeStorageValue(STORAGE_KEY, JSON.stringify(profiles)) ||
+          !writeStorageValue(ACTIVE_KEY, activeProfileId) ||
+          !writeStorageValue(PREFS_KEY, JSON.stringify(prefs)) ||
+          !writeStorageValue(PENDING_KEY, "true")) {
+        showStorageFailure();
+        return false;
+      }
       hasPendingChanges = true;
-      localStorage.setItem(PENDING_KEY, "true");
+      clearStorageFailureStatus();
 
       if (!currentUser) {
         updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
@@ -200,6 +267,7 @@
           debounceSync();
         }
       }
+      return true;
     }
 
     // --------- UI Elements ---------
@@ -362,17 +430,19 @@
     function closeConflictModal() {
       conflictModal.classList.remove("show");
       conflictModal.setAttribute("aria-hidden", "true");
-      pendingConflictRemoteRow = null;
     }
 
     function showAuthMsg(text, type = "info") {
       if (!authMsg) return;
       authMsg.textContent = text;
       authMsg.className = `auth-msg ${type}`;
-      authMsg.style.display = text ? "block" : "none";
+      authMsg.classList.toggle("is-hidden", !text);
     }
 
     function updateSyncStatusUI(status) {
+      if (currentSyncStatus === "Not saved" && status !== "Not saved" && status !== "Conflict") {
+        status = "Not saved";
+      }
       currentSyncStatus = status;
       [syncStatusBadge, modalSyncStatus].forEach(badge => {
         if (!badge) return;
@@ -386,6 +456,10 @@
           badge.classList.add("status-saved-locally");
         } else if (status === "Offline") {
           badge.classList.add("status-offline");
+        } else if (status === "Conflict") {
+          badge.classList.add("status-conflict");
+        } else if (status === "Not saved") {
+          badge.classList.add("status-not-saved");
         }
       });
     }
@@ -394,14 +468,14 @@
       if (currentUser) {
         accountBtn.textContent = currentUser.email ? currentUser.email.split("@")[0] : "Account";
         accountBtn.title = `Signed in as ${currentUser.email}`;
-        if (authSignedOutView) authSignedOutView.style.display = "none";
-        if (authSignedInView) authSignedInView.style.display = "block";
+        if (authSignedOutView) authSignedOutView.classList.add("is-hidden");
+        if (authSignedInView) authSignedInView.classList.remove("is-hidden");
         if (authUserEmail) authUserEmail.textContent = currentUser.email;
       } else {
         accountBtn.textContent = "Sign in";
         accountBtn.title = "Sign in / Sync";
-        if (authSignedOutView) authSignedOutView.style.display = "block";
-        if (authSignedInView) authSignedInView.style.display = "none";
+        if (authSignedOutView) authSignedOutView.classList.remove("is-hidden");
+        if (authSignedInView) authSignedInView.classList.add("is-hidden");
         if (authUserEmail) authUserEmail.textContent = "";
       }
     }
@@ -416,7 +490,8 @@
     }
 
     function applyCloudData(cloudData) {
-      if (!cloudData) return;
+      if (!cloudData) return false;
+      let stored = true;
       if (cloudData.profiles && typeof cloudData.profiles === "object" && Object.keys(cloudData.profiles).length > 0) {
         profiles = cloudData.profiles;
       }
@@ -430,13 +505,19 @@
       }
       if (Array.isArray(cloudData.exams)) {
         exams = cloudData.exams;
-        localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(exams));
+        stored = writeStorageValue(STORAGE_EXAMS_KEY, JSON.stringify(exams));
         renderExams();
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
-      localStorage.setItem(ACTIVE_KEY, activeProfileId);
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      if (stored) stored = writeStorageValue(STORAGE_KEY, JSON.stringify(profiles));
+      if (stored) stored = writeStorageValue(ACTIVE_KEY, activeProfileId);
+      if (stored) stored = writeStorageValue(PREFS_KEY, JSON.stringify(prefs));
       render();
+      if (!stored) {
+        showStorageFailure();
+        return false;
+      }
+      clearStorageFailureStatus();
+      return true;
     }
 
     function mergeScheduleData(localData, remoteData) {
@@ -528,9 +609,29 @@
       };
     }
 
+    function canonicalStringify(value) {
+      if (value === null || typeof value !== "object") {
+        return JSON.stringify(value);
+      }
+      if (Array.isArray(value)) {
+        return "[" + value.map(item => {
+          const serialized = canonicalStringify(item);
+          return serialized === undefined ? "null" : serialized;
+        }).join(",") + "]";
+      }
+      const parts = [];
+      for (const key of Object.keys(value).sort()) {
+        const serialized = canonicalStringify(value[key]);
+        if (serialized !== undefined) {
+          parts.push(JSON.stringify(key) + ":" + serialized);
+        }
+      }
+      return "{" + parts.join(",") + "}";
+    }
+
     function isDataDifferent(a, b) {
       if (!a || !b) return true;
-      return JSON.stringify(a) !== JSON.stringify(b);
+      return canonicalStringify(a) !== canonicalStringify(b);
     }
 
     function debounceSync() {
@@ -587,10 +688,10 @@
             return;
           }
 
-          lastKnownRevision = initialRevision;
-          localStorage.setItem(REVISION_KEY, String(initialRevision));
-          hasPendingChanges = false;
-          localStorage.setItem(PENDING_KEY, "false");
+          if (!persistSyncState(initialRevision)) {
+            updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+            return;
+          }
           updateSyncStatusUI("Synced");
           return;
         }
@@ -610,12 +711,12 @@
             });
 
           if (!upsertErr) {
-            lastKnownRevision = nextRev;
-            localStorage.setItem(REVISION_KEY, String(nextRev));
-            hasPendingChanges = false;
-            localStorage.setItem(PENDING_KEY, "false");
-            updateSyncStatusUI("Synced");
-            showToast("Uploaded local schedules to cloud");
+            if (persistSyncState(nextRev)) {
+              updateSyncStatusUI("Synced");
+              showToast("Uploaded local schedules to cloud");
+            } else {
+              updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+            }
           } else {
             updateSyncStatusUI("Saved locally");
           }
@@ -624,20 +725,24 @@
         }
 
         if (forceMode === "use_cloud") {
-          applyCloudData(remoteData);
-          lastKnownRevision = remoteRevision;
-          localStorage.setItem(REVISION_KEY, String(remoteRevision));
-          hasPendingChanges = false;
-          localStorage.setItem(PENDING_KEY, "false");
-          updateSyncStatusUI("Synced");
-          showToast("Applied schedules from cloud");
+          const applied = applyCloudData(remoteData);
+          if (applied && persistSyncState(remoteRevision)) {
+            updateSyncStatusUI("Synced");
+            showToast("Applied schedules from cloud");
+          } else {
+            updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+          }
           closeConflictModal();
           return;
         }
 
         if (forceMode === "merge") {
           const mergedData = mergeScheduleData(currentLocalData, remoteData);
-          applyCloudData(mergedData);
+          if (!applyCloudData(mergedData)) {
+            updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+            closeConflictModal();
+            return;
+          }
           const nextRev = Math.max(lastKnownRevision, remoteRevision) + 1;
 
           const { error: upsertErr } = await supabaseClient
@@ -650,12 +755,12 @@
             });
 
           if (!upsertErr) {
-            lastKnownRevision = nextRev;
-            localStorage.setItem(REVISION_KEY, String(nextRev));
-            hasPendingChanges = false;
-            localStorage.setItem(PENDING_KEY, "false");
-            updateSyncStatusUI("Synced");
-            showToast("Merged local and cloud schedules");
+            if (persistSyncState(nextRev)) {
+              updateSyncStatusUI("Synced");
+              showToast("Merged local and cloud schedules");
+            } else {
+              updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+            }
           } else {
             updateSyncStatusUI("Saved locally");
           }
@@ -665,7 +770,7 @@
 
         // Auto-sync checks
         if (remoteRevision > lastKnownRevision && isDataDifferent(currentLocalData, remoteData)) {
-          pendingConflictRemoteRow = remoteRow;
+          updateSyncStatusUI("Conflict");
           openConflictModal();
           return;
         }
@@ -682,21 +787,23 @@
             });
 
           if (!upsertErr) {
-            lastKnownRevision = nextRev;
-            localStorage.setItem(REVISION_KEY, String(nextRev));
-            hasPendingChanges = false;
-            localStorage.setItem(PENDING_KEY, "false");
-            updateSyncStatusUI("Synced");
+            if (persistSyncState(nextRev)) {
+              updateSyncStatusUI("Synced");
+            } else {
+              updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+            }
           } else {
             updateSyncStatusUI("Saved locally");
           }
         } else {
+          let applied = true;
           if (remoteRevision > lastKnownRevision) {
-            applyCloudData(remoteData);
-            lastKnownRevision = remoteRevision;
-            localStorage.setItem(REVISION_KEY, String(remoteRevision));
+            applied = applyCloudData(remoteData);
+            if (applied && !persistSyncState(remoteRevision)) {
+              applied = false;
+            }
           }
-          updateSyncStatusUI("Synced");
+          updateSyncStatusUI(applied ? "Synced" : (navigator.onLine ? "Saved locally" : "Offline"));
         }
 
       } catch (err) {
@@ -743,13 +850,17 @@
         await supabaseClient.auth.signOut();
       }
       currentUser = null;
-      lastKnownRevision = 0;
-      localStorage.removeItem(REVISION_KEY);
-      hasPendingChanges = false;
-      localStorage.setItem(PENDING_KEY, "false");
+      const removedRevision = removeStorageValue(REVISION_KEY);
+      const storedPending = writeStorageValue(PENDING_KEY, "false");
+      if (removedRevision) lastKnownRevision = 0;
+      if (storedPending) hasPendingChanges = false;
       updateAuthUI();
-      updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
-      showToast("Signed out");
+      if (!removedRevision || !storedPending) {
+        showStorageFailure();
+      } else {
+        updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
+        showToast("Signed out");
+      }
     }
 
     function initSupabase() {
@@ -866,9 +977,9 @@
         cls.start = minutesToHHMM(start);
         cls.end = minutesToHHMM(start + duration);
       }
-      save();
+      const saved = save();
       render();
-      showToast(`${cls.code} moved to ${DAYS[cls.day-1]}`);
+      if (saved) showToast(`${cls.code} moved to ${DAYS[cls.day-1]}`);
     }
 
     function makeDropTarget(element, day, start=null){
@@ -1111,8 +1222,6 @@
           const time = document.createElement("div");
           time.className = "agenda-time";
           time.style.cssText += classStyle(cls.color);
-          time.style.color = "var(--ctx)";
-          time.style.borderLeft = "5px solid var(--cbor)";
           const start = document.createElement("div");
           const end = document.createElement("div");
           start.textContent = formatTime(toMinutes(cls.start), prefs.time24);
@@ -1127,7 +1236,7 @@
 
           const code = document.createElement("div");
           code.className = "code";
-          code.style.cssText = classStyle(cls.color) + "color:var(--ctx)";
+          code.style.cssText = classStyle(cls.color);
           code.textContent = cls.code;
           codeRow.appendChild(code);
 
@@ -1154,7 +1263,7 @@
           if (cls.subtitle) {
             subtitleEl = document.createElement("div");
             subtitleEl.className = "subtitle";
-            subtitleEl.style.cssText = classStyle(cls.color) + "color:var(--ctx)";
+            subtitleEl.style.cssText = classStyle(cls.color);
             subtitleEl.title = cls.subtitle;
             subtitleEl.textContent = cls.subtitle;
           }
@@ -1162,7 +1271,7 @@
           meta.className = "meta";
           for(const text of [cls.location, cls.instructor]){
             const span = document.createElement("span");
-            span.style.cssText = classStyle(cls.color) + "color:var(--ctx)";
+            span.style.cssText = classStyle(cls.color);
             span.textContent = text;
             meta.appendChild(span);
           }
@@ -1220,7 +1329,6 @@
       if(!paletteSwatches) return;
       [...paletteSwatches.children].forEach(c=>{
         const isSelected = (c.dataset.id === colorChoice.id);
-        c.style.outline = isSelected ? `2px solid var(--accent)` : "none";
         c.classList.toggle("selected", isSelected);
         c.setAttribute("aria-selected", isSelected ? "true" : "false");
       });
@@ -1228,8 +1336,8 @@
 
     function setColorTab(tab){
       [...colorTabs].forEach(b=> b.classList.toggle("active", b.dataset.tab===tab));
-      palettePanel.style.display = tab==="palettes" ? "block":"none";
-      customPanel.style.display = tab==="custom" ? "block":"none";
+      palettePanel.classList.toggle("is-hidden", tab !== "palettes");
+      customPanel.classList.toggle("is-hidden", tab !== "custom");
     }
 
     function openClassModal(cls=null){
@@ -1237,7 +1345,7 @@
       modal.classList.add("show");
       modal.setAttribute("aria-hidden","false");
       modalTitle.textContent = cls ? "Edit class" : "Add class";
-      deleteClassBtn.style.display = cls ? "inline-flex" : "none";
+      deleteClassBtn.classList.toggle("is-hidden", !cls);
 
       // Prefill
       classIdInput.value = cls?.id || "";
@@ -1460,16 +1568,18 @@
           activeProfileId = added[0].id;
         }
 
+        let stored = true;
         if(Array.isArray(data.exams)){
           const validExams = data.exams.map(cleanImportedExam).filter(Boolean);
           if(validExams.length > 0){
             exams = validExams;
-            saveExams();
+            stored = saveExams();
           }
         }
 
-        save(); render();
-        showToast("Schedule and exam data imported");
+        if (stored) stored = save();
+        render();
+        if (stored) showToast("Schedule and exam data imported");
       }catch(error){
         alert(`Could not import schedule: ${error.message}`);
       }finally{
@@ -1494,7 +1604,7 @@
 
     function loadExams(){
       try{
-        const raw = localStorage.getItem(STORAGE_EXAMS_KEY);
+        const raw = readStorageValue(STORAGE_EXAMS_KEY);
         exams = raw ? JSON.parse(raw) : [];
         if(!Array.isArray(exams)) exams = [];
       }catch{
@@ -1503,9 +1613,13 @@
     }
 
     function saveExams(){
-      localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(exams));
+      if (!writeStorageValue(STORAGE_EXAMS_KEY, JSON.stringify(exams)) ||
+          !writeStorageValue(PENDING_KEY, "true")) {
+        showStorageFailure();
+        return false;
+      }
       hasPendingChanges = true;
-      localStorage.setItem(PENDING_KEY, "true");
+      clearStorageFailureStatus();
 
       if (!currentUser) {
         updateSyncStatusUI(navigator.onLine ? "Saved locally" : "Offline");
@@ -1517,6 +1631,7 @@
           debounceSync();
         }
       }
+      return true;
     }
 
     function switchMainTab(tab){
@@ -1532,10 +1647,10 @@
         tabExamsBtn.setAttribute("aria-selected", !isSchedule ? "true" : "false");
       }
 
-      if (scheduleTabContent) scheduleTabContent.style.display = isSchedule ? "block" : "none";
-      if (examsTabContent) examsTabContent.style.display = isSchedule ? "none" : "block";
+      if (scheduleTabContent) scheduleTabContent.classList.toggle("is-hidden", !isSchedule);
+      if (examsTabContent) examsTabContent.classList.toggle("is-hidden", isSchedule);
 
-      if (scheduleControls) scheduleControls.style.display = isSchedule ? "flex" : "none";
+      if (scheduleControls) scheduleControls.classList.toggle("is-hidden", !isSchedule);
 
       if (!isSchedule) {
         renderExams();
@@ -1964,18 +2079,18 @@
       const name = ex ? ex.code : "exam";
       if (!confirm(`Remove exam for ${name}?`)) return;
       exams = exams.filter(e => e.id !== id);
-      saveExams();
+      const saved = saveExams();
       renderExams();
-      showToast(`Exam for ${name} removed`);
+      if (saved) showToast(`Exam for ${name} removed`);
     }
 
     function clearAllExams(){
       if (exams.length === 0) return;
       if (!confirm(`Are you sure you want to clear all ${exams.length} exams?`)) return;
       exams = [];
-      saveExams();
+      const saved = saveExams();
       renderExams();
-      showToast("All exams cleared");
+      if (saved) showToast("All exams cleared");
     }
 
     function handleParseExams(){
@@ -2010,18 +2125,18 @@
         }
       }
 
-      saveExams();
+      const saved = saveExams();
       renderExams();
       closeExamImportModal();
-      showToast(`Successfully imported ${parsed.length} exam${parsed.length === 1 ? "" : "s"}!`);
+      if (saved) showToast(`Successfully imported ${parsed.length} exam${parsed.length === 1 ? "" : "s"}!`);
     }
 
     function loadSampleExams(){
       const parsed = parseRawExamSchedule(SAMPLE_EXAM_RAW);
       exams = parsed;
-      saveExams();
+      const saved = saveExams();
       renderExams();
-      showToast(`Loaded ${parsed.length} sample exams!`);
+      if (saved) showToast(`Loaded ${parsed.length} sample exams!`);
     }
 
     // Cheatsheet Modal Handling
@@ -2070,10 +2185,10 @@
       exam.cheatsheetStatus = selectedCheatsheetStatus;
       exam.cheatsheetNote = (cheatsheetCustomNote?.value || selectedCheatsheetNote || "").trim();
 
-      saveExams();
+      const saved = saveExams();
       renderExams();
       closeCheatsheetModal();
-      showToast(`Updated cheatsheet for ${exam.code}`);
+      if (saved) showToast(`Updated cheatsheet for ${exam.code}`);
     }
 
     // Calculator Modal Handling
@@ -2122,19 +2237,19 @@
       exam.calculatorStatus = selectedCalculatorStatus;
       exam.calculatorNote = (calculatorCustomNote?.value || selectedCalculatorNote || "").trim();
 
-      saveExams();
+      const saved = saveExams();
       renderExams();
       closeCalculatorModal();
-      showToast(`Updated calculator rule for ${exam.code}`);
+      if (saved) showToast(`Updated calculator rule for ${exam.code}`);
     }
 
     function renderExams(){
       if (examCountBadge) {
         if (exams.length > 0) {
           examCountBadge.textContent = String(exams.length);
-          examCountBadge.style.display = "inline-flex";
+          examCountBadge.classList.remove("is-hidden");
         } else {
-          examCountBadge.style.display = "none";
+          examCountBadge.classList.add("is-hidden");
         }
       }
 
@@ -2143,23 +2258,23 @@
       }
 
       if (!exams || exams.length === 0) {
-        if (examsEmptyState) examsEmptyState.style.display = "flex";
+        if (examsEmptyState) examsEmptyState.classList.remove("is-hidden");
         if (examsList) {
           examsList.innerHTML = "";
-          examsList.style.display = "none";
+          examsList.classList.add("is-hidden");
         }
         if (nextExamBanner) {
           nextExamBanner.innerHTML = "";
-          nextExamBanner.style.display = "none";
+          nextExamBanner.classList.add("is-hidden");
         }
-        if (clearExamsBtn) clearExamsBtn.style.display = "none";
+        if (clearExamsBtn) clearExamsBtn.classList.add("is-hidden");
         if (examsSummaryText) examsSummaryText.textContent = "Organize and track your upcoming exam schedule";
         return;
       }
 
-      if (examsEmptyState) examsEmptyState.style.display = "none";
-      if (examsList) examsList.style.display = "grid";
-      if (clearExamsBtn) clearExamsBtn.style.display = "inline-flex";
+      if (examsEmptyState) examsEmptyState.classList.add("is-hidden");
+      if (examsList) examsList.classList.remove("is-hidden");
+      if (clearExamsBtn) clearExamsBtn.classList.remove("is-hidden");
       if (examsSummaryText) {
         examsSummaryText.textContent = `${exams.length} exam${exams.length === 1 ? "" : "s"} scheduled`;
       }
@@ -2178,7 +2293,7 @@
         const nextDuration = getExamDuration(nextExam.time) || (nextExam.durationHours ? { hours: nextExam.durationHours, text: nextExam.durationText } : null);
         const nextColor = getColorForCourse(nextExam.code);
 
-        nextExamBanner.style.display = "flex";
+        nextExamBanner.classList.remove("is-hidden");
         nextExamBanner.style.cssText = classStyle(nextColor);
         nextExamBanner.innerHTML = `
           <div class="banner-info">
@@ -2202,7 +2317,7 @@
         `;
       } else if (nextExamBanner) {
         nextExamBanner.innerHTML = "";
-        nextExamBanner.style.display = "none";
+        nextExamBanner.classList.add("is-hidden");
       }
 
       if (examsList) {
@@ -2309,7 +2424,7 @@
                 <span class="exam-meta-val">${escapeHtml(exam.seat || "-")}</span>
               </div>
               ${exam.remark && exam.remark !== "-" ? `
-                <div class="exam-meta-item full-width" style="grid-column: 1 / -1;">
+                <div class="exam-meta-item full-width">
                   <span class="exam-meta-label">Remark</span>
                   <span class="exam-meta-val">${escapeHtml(exam.remark)}</span>
                 </div>

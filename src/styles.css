@@ -112,6 +112,7 @@
       border:1px solid var(--border);
     }
     .exam-count-badge{
+      display:inline-flex;
       background:var(--accent);
       color:#fff;
       font-size:0.7rem;
@@ -672,10 +673,16 @@ kbd{min-width:34px;padding:5px 8px;text-align:center;border:1px solid var(--bord
   color: #b45309;
   border-color: #fde68a;
 }
-.sync-status.status-offline {
+.sync-status.status-offline,
+.sync-status.status-not-saved {
   background: #f3f4f6;
   color: #4b5563;
   border-color: #d1d5db;
+}
+.sync-status.status-conflict {
+  background: #ede9fe;
+  color: #4c1d95;
+  border-color: #ddd6fe;
 }
 
 html.dark .sync-status.status-synced {
@@ -693,10 +700,16 @@ html.dark .sync-status.status-saved-locally {
   color: #fbbf24;
   border-color: #92400e;
 }
-html.dark .sync-status.status-offline {
+html.dark .sync-status.status-offline,
+html.dark .sync-status.status-not-saved {
   background: #1f2937;
   color: #9ca3af;
   border-color: #374151;
+}
+html.dark .sync-status.status-conflict {
+  background: #2e1065;
+  color: #ddd6fe;
+  border-color: #4c1d95;
 }
 
 @keyframes syncPulse {
@@ -706,6 +719,7 @@ html.dark .sync-status.status-offline {
 
 /* Auth messages */
 .auth-msg {
+  margin-top: 12px;
   padding: 10px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -1353,4 +1367,174 @@ html.dark .calculator-pill.not-allowed {
 .calculator-dialog {
   max-width: 460px;
   width: 100%;
+}
+
+/* ---- Classes replacing static inline styles ---- */
+.color-panel-label {
+  font-weight: 700;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.custom-panel {
+  margin-top: 8px;
+}
+.delete-class-btn {
+  margin-right: auto;
+  display: inline-flex;
+}
+.clear-exams-btn {
+  display: inline-flex;
+}
+.account-desc {
+  margin: 0 0 12px 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.auth-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.auth-input {
+  width: 100%;
+  font-size: 0.95rem;
+  padding: 10px;
+}
+.auth-send-btn {
+  margin-top: 4px;
+}
+.auth-signed-in-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.auth-signed-in-label {
+  font-size: 0.8rem;
+  color: var(--text-3);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.auth-user-email {
+  font-weight: 700;
+  font-size: 1.05rem;
+  word-break: break-all;
+}
+.auth-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.auth-status-label {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.auth-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.auth-sync-btn {
+  flex: 1;
+}
+.conflict-dialog {
+  max-width: 540px;
+}
+.dialog-desc {
+  margin: 0 0 14px 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.conflict-desc {
+  margin-bottom: 16px;
+}
+.conflict-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-subtitle {
+  margin: 0 0 14px 0;
+  color: var(--text-2);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.cheatsheet-options-grid,
+.calculator-options-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.permission-note-form {
+  margin-bottom: 16px;
+}
+.form .field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.raw-exam-textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 150px;
+}
+.exam-import-note {
+  font-size: 0.8rem;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+.insert-sample-btn {
+  margin-right: auto;
+}
+.form input.permission-note-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.exam-meta-item.full-width {
+  grid-column: 1 / -1;
+}
+.agenda-time {
+  color: var(--ctx, var(--text-2));
+  border-left: 5px solid var(--cbor, var(--accent));
+}
+.agenda-content .code {
+  color: var(--ctx, var(--text));
+}
+.agenda-content .subtitle {
+  color: var(--ctx, var(--text));
+}
+.agenda-content .meta span {
+  color: var(--ctx, var(--text-2));
+}
+.app-footer {
+  text-align: center;
+  padding: 12px 0;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+.is-hidden {
+  display: none;
 }

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.min.css?v=10" />
+  <link rel="stylesheet" href="styles.min.css?v=14" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
             Schedule
           </button>
           <button type="button" class="main-tab-btn" id="tabExamsBtn" role="tab" aria-selected="false" aria-controls="examsTabContent">
-            Exam Tracker <span class="exam-count-badge" id="examCountBadge" style="display:none">0</span>
+            Exam Tracker <span class="exam-count-badge is-hidden" id="examCountBadge">0</span>
           </button>
         </nav>
       </div>
@@ -86,7 +86,7 @@
       </div>
 
       <!-- EXAMS TAB CONTENT -->
-      <div id="examsTabContent" class="tab-pane" role="tabpanel" style="display:none">
+      <div id="examsTabContent" class="tab-pane is-hidden" role="tabpanel">
         <div class="exams-container">
           <div class="exams-header">
             <div class="exams-title-group">
@@ -101,14 +101,14 @@
               <button type="button" id="openExamImportBtn" class="primary" title="Paste raw exam text">
                 + Paste Exam Schedule
               </button>
-              <button type="button" id="clearExamsBtn" class="danger" style="display:none" title="Clear all exams">
+              <button type="button" id="clearExamsBtn" class="danger clear-exams-btn is-hidden" title="Clear all exams">
                 Clear all
               </button>
             </div>
           </div>
 
           <!-- Next Exam Highlight Banner -->
-          <div id="nextExamBanner" class="next-exam-banner" style="display:none"></div>
+          <div id="nextExamBanner" class="next-exam-banner is-hidden"></div>
 
           <!-- Exam Cards Grid -->
           <div id="examsList" class="exams-grid"></div>
@@ -184,7 +184,7 @@
         </div>
 
         <div class="full">
-          <div style="font-weight:700;margin-top:4px;font-size:0.9rem">Color</div>
+          <div class="color-panel-label">Color</div>
           <div class="color-tabs">
             <button type="button" class="colorTab active" data-tab="palettes">Palettes</button>
             <button type="button" class="colorTab" data-tab="custom">Custom</button>
@@ -192,7 +192,7 @@
           <div id="palettePanel">
             <div class="swatches" id="paletteSwatches"></div>
           </div>
-          <div id="customPanel" style="display:none;margin-top:8px">
+          <div id="customPanel" class="custom-panel is-hidden">
             <div class="custom-colors-grid">
               <label>
                 Background
@@ -211,7 +211,7 @@
         </div>
       </div>
       <div class="dialog-footer">
-        <button id="deleteClassBtn" class="danger" style="margin-right:auto;display:none">Delete class</button>
+        <button id="deleteClassBtn" class="danger delete-class-btn is-hidden">Delete class</button>
         <button id="cancelClassBtn">Cancel</button>
         <button id="saveClassBtn" class="primary">Save</button>
       </div>
@@ -241,38 +241,38 @@
       
       <!-- View 1: Signed Out -->
       <div id="authSignedOutView" class="auth-view">
-        <p style="margin:0 0 12px 0; color:var(--text-2); font-size:0.9rem;">
+        <p class="account-desc">
           Sign in with your email to back up your schedules and sync across devices.
         </p>
-        <div class="form-group" style="display:flex; flex-direction:column; gap:8px;">
-          <label style="font-weight:600; font-size:0.85rem;">Email address</label>
-          <input type="email" id="authEmailInput" placeholder="you@example.com" style="width:100%; font-size:0.95rem; padding:10px;" />
-          <button id="sendMagicLinkBtn" class="primary" style="margin-top:4px;">Send Magic Link</button>
+        <div class="form-group">
+          <label class="auth-label">Email address</label>
+          <input type="email" id="authEmailInput" class="auth-input" placeholder="you@example.com" />
+          <button id="sendMagicLinkBtn" class="primary auth-send-btn">Send Magic Link</button>
         </div>
-        <div id="authMsg" class="auth-msg" style="display:none; margin-top:12px;"></div>
+        <div id="authMsg" class="auth-msg is-hidden"></div>
       </div>
 
       <!-- View 2: Signed In -->
-      <div id="authSignedInView" class="auth-view" style="display:none;">
-        <div style="display:flex; flex-direction:column; gap:12px;">
+      <div id="authSignedInView" class="auth-view is-hidden">
+        <div class="auth-signed-in-inner">
           <div>
-            <div style="font-size:0.8rem; color:var(--text-3); font-weight:600; text-transform:uppercase;">Signed in as</div>
-            <div id="authUserEmail" style="font-weight:700; font-size:1.05rem; word-break:break-all;"></div>
+            <div class="auth-signed-in-label">Signed in as</div>
+            <div id="authUserEmail" class="auth-user-email"></div>
           </div>
 
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:0.85rem; color:var(--text-2); font-weight:600;">Status:</span>
+          <div class="auth-status-row">
+            <span class="auth-status-label">Status:</span>
             <span id="modalSyncStatus" class="sync-status status-offline">Offline</span>
           </div>
 
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button id="manualSyncBtn" style="flex:1;">Sync Now</button>
+          <div class="auth-actions">
+            <button id="manualSyncBtn" class="auth-sync-btn">Sync Now</button>
             <button id="signOutBtn" class="danger">Sign Out</button>
           </div>
         </div>
       </div>
 
-      <div class="dialog-footer" style="margin-top:16px;">
+      <div class="dialog-footer">
         <button id="closeAccountBtn">Close</button>
       </div>
     </div>
@@ -281,13 +281,13 @@
   <!-- First Login / Conflict Modal -->
   <div class="modal" id="conflictModal" aria-hidden="true">
     <div class="backdrop"></div>
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="conflictTitle" style="max-width:540px;">
+    <div class="dialog conflict-dialog" role="dialog" aria-modal="true" aria-labelledby="conflictTitle">
       <h2 id="conflictTitle">Data Choice Required</h2>
-      <p style="margin:0 0 16px 0; color:var(--text-2); font-size:0.9rem; line-height:1.4;">
+      <p class="dialog-desc conflict-desc">
         We found existing schedules saved on this device and on your cloud account. How would you like to proceed?
       </p>
 
-      <div class="conflict-options" style="display:flex; flex-direction:column; gap:10px;">
+      <div class="conflict-options">
         <button id="choiceUploadLocalBtn" class="conflict-option-btn">
           <div class="option-title">Upload this device</div>
           <div class="option-desc">Overwrite cloud copy with the schedules currently on this device.</div>
@@ -311,20 +311,20 @@
     <div class="backdrop"></div>
     <div class="dialog exam-import-dialog" role="dialog" aria-modal="true" aria-labelledby="examImportTitle">
       <h2 id="examImportTitle">Import Exam Schedule</h2>
-      <p class="dialog-desc" style="margin: 0 0 14px 0; color: var(--text-2); font-size: 0.9rem; line-height: 1.4;">
+      <p class="dialog-desc">
         Paste your raw exam schedule copied from your student portal. We'll automatically extract the course codes, titles, dates, times, rooms, and seat numbers.
       </p>
       <div class="form">
-        <label class="full" style="display: flex; flex-direction: column; gap: 6px;">
-          <span style="font-weight: 600; font-size: 0.85rem;">Raw Exam Text</span>
-          <textarea id="rawExamText" rows="9" placeholder="Exam Date&#9;Exam Time&#9;Course code&#9;Course title&#9;Exam Room&#9;Seat No&#10;19/10/2569&#9;13.00 - 16.00&#9;PRE380&#9;ENGINEERING ECONOMICS&#9;LIB108&#9;58&#9;-" style="width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--surface); color: var(--text); font-family: monospace; font-size: 0.85rem; box-sizing: border-box; resize: vertical; min-height: 150px;"></textarea>
+        <label class="full field-stack">
+          <span class="field-label">Raw Exam Text</span>
+          <textarea id="rawExamText" class="raw-exam-textarea" rows="9" placeholder="Exam Date&#9;Exam Time&#9;Course code&#9;Course title&#9;Exam Room&#9;Seat No&#10;19/10/2569&#9;13.00 - 16.00&#9;PRE380&#9;ENGINEERING ECONOMICS&#9;LIB108&#9;58&#9;-"></textarea>
         </label>
-        <div class="full" style="font-size: 0.8rem; color: var(--text-3); line-height: 1.4;">
+        <div class="full exam-import-note">
           • Note: Entries marked with &quot;NO EXAM&quot; or without dates will be filtered out automatically.
         </div>
       </div>
       <div class="dialog-footer">
-        <button type="button" id="insertSampleRawBtn" style="margin-right: auto;">Insert Sample</button>
+        <button type="button" id="insertSampleRawBtn" class="insert-sample-btn">Insert Sample</button>
         <button type="button" id="cancelExamImportBtn">Cancel</button>
         <button type="button" id="parseExamBtn" class="primary">Parse &amp; Save Exams</button>
       </div>
@@ -334,13 +334,13 @@
   <!-- Cheatsheet Rules Modal -->
   <div class="modal" id="cheatsheetModal" aria-hidden="true">
     <div class="backdrop"></div>
-    <div class="dialog cheatsheet-dialog" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle" style="max-width:460px;">
+    <div class="dialog cheatsheet-dialog" role="dialog" aria-modal="true" aria-labelledby="cheatsheetModalTitle">
       <h2 id="cheatsheetModalTitle">Cheatsheet Rules</h2>
-      <p id="cheatsheetModalSubtitle" style="margin:0 0 14px 0; color:var(--text-2); font-size:0.88rem; line-height:1.4;">
+      <p id="cheatsheetModalSubtitle" class="modal-subtitle">
         Set cheatsheet permission and allowed materials for this exam.
       </p>
       <input type="hidden" id="cheatsheetExamId" />
-      <div class="cheatsheet-options-grid" style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:14px;">
+      <div class="cheatsheet-options-grid">
         <button type="button" class="cheatsheet-opt-btn" data-status="allowed" data-note="1 Page A4 (Double-sided)">
           <span class="opt-icon">✓</span>
           <span class="opt-label">1 Page A4 (Double-sided)</span>
@@ -362,10 +362,10 @@
           <span class="opt-label">Not Specified / Clear</span>
         </button>
       </div>
-      <div class="form" style="margin-bottom:16px;">
-        <label class="full" style="display:flex; flex-direction:column; gap:6px;">
-          <span style="font-weight:600; font-size:0.85rem;">Custom Note / Permitted Items</span>
-          <input type="text" id="cheatsheetCustomNote" placeholder="e.g. Handwritten only, calculator allowed" maxlength="120" style="width:100%; border:1px solid var(--border); border-radius:8px; padding:9px 12px; background:var(--surface); color:var(--text); font-size:0.9rem;" />
+      <div class="form permission-note-form">
+        <label class="full field-stack">
+          <span class="field-label">Custom Note / Permitted Items</span>
+          <input type="text" id="cheatsheetCustomNote" class="permission-note-input" placeholder="e.g. Handwritten only, calculator allowed" maxlength="120" />
         </label>
       </div>
       <div class="dialog-footer">
@@ -378,13 +378,13 @@
   <!-- Calculator Rules Modal -->
   <div class="modal" id="calculatorModal" aria-hidden="true">
     <div class="backdrop"></div>
-    <div class="dialog calculator-dialog" role="dialog" aria-modal="true" aria-labelledby="calculatorModalTitle" style="max-width:460px;">
+    <div class="dialog calculator-dialog" role="dialog" aria-modal="true" aria-labelledby="calculatorModalTitle">
       <h2 id="calculatorModalTitle">Calculator Rules</h2>
-      <p id="calculatorModalSubtitle" style="margin:0 0 14px 0; color:var(--text-2); font-size:0.88rem; line-height:1.4;">
+      <p id="calculatorModalSubtitle" class="modal-subtitle">
         Set calculator permissions and allowed models for this exam.
       </p>
       <input type="hidden" id="calculatorExamId" />
-      <div class="calculator-options-grid" style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:14px;">
+      <div class="calculator-options-grid">
         <button type="button" class="calculator-opt-btn" data-status="allowed" data-note="Scientific Calculator Allowed">
           <span class="opt-icon">✓</span>
           <span class="opt-label">Scientific Calculator Allowed</span>
@@ -406,10 +406,10 @@
           <span class="opt-label">Not Specified / Clear</span>
         </button>
       </div>
-      <div class="form" style="margin-bottom:16px;">
-        <label class="full" style="display:flex; flex-direction:column; gap:6px;">
-          <span style="font-weight:600; font-size:0.85rem;">Custom Note / Permitted Models</span>
-          <input type="text" id="calculatorCustomNote" placeholder="e.g. Casio FX-991 allowed, no graphing calc" maxlength="120" style="width:100%; border:1px solid var(--border); border-radius:8px; padding:9px 12px; background:var(--surface); color:var(--text); font-size:0.9rem;" />
+      <div class="form permission-note-form">
+        <label class="full field-stack">
+          <span class="field-label">Custom Note / Permitted Models</span>
+          <input type="text" id="calculatorCustomNote" class="permission-note-input" placeholder="e.g. Casio FX-991 allowed, no graphing calc" maxlength="120" />
         </label>
       </div>
       <div class="dialog-footer">
@@ -419,10 +419,10 @@
     </div>
   </div>
 
-  <div style="text-align:center; padding:12px 0; color:var(--text-3); font-size:0.85rem;">V2.8.0</div>
+  <div class="app-footer">V2.8.0</div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.min.js?v=10" defer></script>
+  <script src="app.min.js?v=14" defer></script>
 </body>
 </html>

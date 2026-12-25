@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "start": "npx serve .",
-    "build": "terser app.js --compress --mangle --output app.min.js && cleancss -o styles.min.css styles.css",
-    "check": "node --check app.js && node --check service-worker.js"
+    "build": "node scripts/build.mjs",
+    "build:bump": "node scripts/build.mjs --bump",
+    "check": "node --check src/app.js && node --check src/service-worker.js"
   },
   "devDependencies": {
     "clean-css-cli": "5.6.3",
