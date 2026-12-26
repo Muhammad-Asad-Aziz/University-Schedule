@@ -956,7 +956,8 @@
       draggedClassId = cls.id;
       event.dataTransfer.effectAllowed = "move";
       event.dataTransfer.setData("text/plain", cls.id);
-      requestAnimationFrame(()=>event.currentTarget.classList.add("dragging"));
+      const block = event.currentTarget;
+      requestAnimationFrame(()=>block.classList.add("dragging"));
     }
 
     function endDrag(event){
@@ -1063,7 +1064,7 @@
     function buildGrid(){
       gridEl.innerHTML = "";
       const days = visibleDays();
-      gridEl.style.gridTemplateRows = `48px repeat(${days.length}, 120px)`;
+      gridEl.style.gridTemplateRows = `48px repeat(${days.length}, minmax(120px, auto))`;
       // Corner
       const corner = document.createElement("div");
       corner.className="corner";
