@@ -13,6 +13,8 @@ Design decisions resolved with the user (treated as data applied to `DESIGN.md`,
 
 Sprint execution plan: `specs/remodel-sprint-plan.md` (Sprint 1 de-slop foundation; Sprint 2 token system + schedule workspace; Sprint 3 Exam Tracker + remaining dialogs; Sprint 4 accessibility, QA, release).
 
+**Current status (2026-12-26):** Sprint 2 shell/Schedule/class-modal scope deployed in `bc5a2d2` (v15) and live-verified on GitHub Pages; 17 of 20 checkboxes checked. Exam Tracker surfaces, remaining dialog interiors, and the full-functionality regression line remain open for Sprint 3/4.
+
 ## Requirements
 - [x] Replace all CSS custom properties with the `DESIGN.md` dark token set (colors, type scale, spacing 8px grid, radii, shadows, surfaces).
 - [x] Dark canvas #040506 as page background on `html.dark`; never introduce lighter/grayer canvas colors.

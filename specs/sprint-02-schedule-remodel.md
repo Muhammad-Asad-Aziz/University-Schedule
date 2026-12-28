@@ -1,6 +1,6 @@
 # Sprint 2 - Dark design system and schedule workspace remodel
 
-**Status:** Complete (2026-12-26) — Gate 2 verification passed; uncommitted, awaiting approval to commit/push/deploy
+**Status:** Complete and deployed (2026-12-26) — Gate 2 verification passed; deployed in commit `bc5a2d2` to `origin/main` and live-verified on GitHub Pages; Gate 4 docs updated
 **Type:** UI remodel + design-system foundation
 **Depends on:** Sprint 1 (`sprint-01-de-slop-foundation`)
 **Blocks:** Sprints 3-4
@@ -61,7 +61,8 @@ All checks below ran against the built root app served locally (`http://127.0.0.
 - **Minimal JS deviations (documented):** `src/app.js` sets grid rows to `48px repeat(${days.length}, minmax(120px, auto))` so wrapped class cards are not clipped, and `beginDrag()` captures `const block = event.currentTarget` before `requestAnimationFrame` (fixes the pre-existing `Cannot read properties of null (reading 'classList')` drag error observed during verification). `src/index.html` and `src/service-worker.js` changes are limited to the v15 cache-version bump. All 13 `src/app.js` section headers remain in order; no new globals, dependencies, fonts, images, or localStorage keys.
 - **Antislop Delivery Gate:** full gate report recorded under `specs/ui-redesign-dark.md` and in the Gate 2 handoff (dials: Design Read "personal timetable workspace for a university student, Raycast-derived dark power-tool language, dial ENERGY 2 / RHYTHM 1 / MOTION 1").
 - **Final screenshots reviewed:** `final-light-1440.png`, `final-dark-1440.png`, `final-light-1024.png`, `final-dark-1024.png`, `final-light-375.png`, `final-dark-375.png`, `final-light-375-modal.png`, `final-dark-375-modal.png`, `current-1024.png` in `C:/TEMP/opencode/shots/`.
-- **Still pending:** Exam Tracker surfaces and inner exam/auth/conflict/shortcuts dialog content stay Sprint 3; focus trap/keyboard reschedule (`D-08`) stay Sprint 4; commit/push/deploy await explicit approval.
+- **Gate 3 deploy and live verification (2026-12-26):** pre-deploy `npm run check` passed, `npm run build` succeeded, `audit-s2.mjs` returned `fail: []` with all versions v15, and doc checkers passed. Commit `bc5a2d2` ("Complete Sprint 2 schedule remodel") pushed `53993de..bc5a2d2` to `origin/main`. Live `https://muhammad-asad-aziz.github.io/University-Schedule/` served `styles.min.css?v=15`, `app.min.js?v=15`, and `service-worker.js` (v15) with HTTP 200. Chromium live check at 1440×900 and 375×812: zero console/page errors and no failed requests; default light body `rgb(241, 241, 241)`; seeded profiles `Blank` and `Computer Engineering`; CE profile 9 grid blocks / 9 agenda items; 1440px grid visible with no overflow; 375px agenda 9 visible items with no overflow; dark toggle persisted after reload (`html.dark`, body `rgb(4, 5, 6)`, `#addClassBtn` `rgb(230, 230, 230)` bg / `rgb(69, 70, 71)` text, inset key shadow stack); service worker activated with cache `schedule-maker-v15`, no waiting/installing worker.
+- **Still pending:** Exam Tracker surfaces and inner exam/auth/conflict/shortcuts dialog content stay Sprint 3; focus trap/keyboard reschedule (`D-08`), PWA install prompt verification, and release version work stay Sprint 4.
 
 ## Files likely involved
 - `src/styles.css` - primary rewrite: token block, themes, shell, schedule grid/agenda, badges, class modal, color picker, base shared modal/toast/footer

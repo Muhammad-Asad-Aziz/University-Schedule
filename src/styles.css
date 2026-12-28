@@ -269,8 +269,8 @@ button.danger {
 }
 
 button.danger:hover {
-  background: var(--accent-tint);
-  border-color: var(--border-strong);
+  background: var(--surface-3);
+  border-color: var(--text-3);
   color: var(--text);
 }
 
@@ -428,6 +428,7 @@ header {
   min-width: 20px;
   height: 20px;
   padding: 0 var(--space-8);
+  border: 1px solid var(--accent-strong);
   border-radius: var(--radius-badge);
   background: var(--accent);
   color: var(--accent-ink);
@@ -1306,12 +1307,14 @@ html.dark .agenda-content .meta {
   z-index: 100;
   max-width: calc(100% - 32px);
   padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--toast-text) 24%, transparent);
   border-radius: var(--radius-pill);
   background: var(--toast-bg);
   color: var(--toast-text);
   font-size: var(--fs-13);
   font-weight: var(--weight-medium);
+  line-height: 1.4;
+  text-align: center;
   box-shadow: var(--shadow-key);
   opacity: 0;
   pointer-events: none;
@@ -1399,6 +1402,8 @@ html.dark .agenda-content .meta {
   background: var(--accent-tint);
   color: var(--text);
   border-color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+  font-weight: var(--weight-semibold);
 }
 
 .sync-status.status-conflict::before {
@@ -1414,6 +1419,7 @@ html.dark .agenda-content .meta {
   font-size: var(--fs-13);
   font-weight: var(--weight-medium);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .auth-msg.info {
@@ -1436,37 +1442,53 @@ html.dark .agenda-content .meta {
 
 /* ---- Shared dialog content (account, conflict, shortcuts) ---- */
 .account-desc {
-  margin: 0 0 var(--space-12) 0;
+  margin: 0 0 var(--space-16) 0;
   color: var(--text-2);
   font-size: var(--fs-13);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
 }
 
 .auth-label {
   color: var(--text-2);
   font-size: var(--fs-12);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
 }
 
 .auth-input {
   width: 100%;
+  background: var(--surface);
   font-size: var(--fs-14);
 }
 
 .auth-send-btn {
+  width: 100%;
   margin-top: var(--space-8);
 }
 
 .auth-signed-in-inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-16);
+}
+
+.auth-signed-in-inner > div:first-child {
+  min-width: 0;
+  padding: var(--space-12);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
 }
 
 .auth-signed-in-label {
@@ -1478,6 +1500,7 @@ html.dark .agenda-content .meta {
 }
 
 .auth-user-email {
+  margin-top: var(--space-8);
   color: var(--text);
   font-size: var(--fs-14);
   font-weight: var(--weight-semibold);
@@ -1500,14 +1523,20 @@ html.dark .agenda-content .meta {
 .auth-actions {
   display: flex;
   gap: var(--space-8);
-  margin-top: var(--space-8);
+  margin-top: 0;
+}
+
+.auth-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .auth-sync-btn {
-  flex: 1;
+  flex: 1 1 0;
 }
 
 .conflict-dialog {
+  width: 100%;
   max-width: 540px;
 }
 
@@ -1528,11 +1557,15 @@ html.dark .agenda-content .meta {
   justify-content: flex-start;
   gap: var(--space-8);
   width: 100%;
+  min-height: 40px;
   padding: var(--space-12) var(--space-16);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
   text-align: left;
   white-space: normal;
 }
@@ -1542,18 +1575,8 @@ html.dark .agenda-content .meta {
   border-color: var(--text-3);
 }
 
-.conflict-option-btn.primary-option {
-  background: var(--accent-tint);
-  border-color: var(--accent-strong);
-  box-shadow: inset 0 0 0 1px var(--accent-strong);
-}
-
-.conflict-option-btn.primary-option:hover {
-  background: color-mix(in srgb, var(--accent-tint) 82%, var(--surface-3));
-}
-
 .conflict-option-btn .option-title {
-  color: var(--text);
+  color: inherit;
   font-size: var(--fs-14);
   font-weight: var(--weight-semibold);
 }
@@ -1562,25 +1585,58 @@ html.dark .agenda-content .meta {
   color: var(--text-2);
   font-size: var(--fs-12);
   font-weight: var(--weight-regular);
-  line-height: 1.45;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.conflict-option-btn.primary-option {
+  background: var(--primary-bg);
+  border-color: var(--primary-bg);
+  color: var(--primary-text);
+  box-shadow: none;
+}
+
+.conflict-option-btn.primary-option:hover {
+  background: var(--primary-bg-hover);
+  border-color: var(--primary-bg-hover);
+}
+
+.conflict-option-btn.primary-option .option-title {
+  color: var(--primary-text);
+}
+
+.conflict-option-btn.primary-option .option-desc {
+  color: color-mix(in srgb, var(--primary-text) 86%, var(--primary-bg));
+}
+
+.shortcuts-dialog {
+  width: 100%;
+  max-width: 460px;
 }
 
 .shortcut-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-12);
   color: var(--text-2);
   font-size: var(--fs-13);
+  line-height: 1.4;
 }
 
 .shortcut-list span {
   display: flex;
   align-items: center;
   gap: var(--space-12);
+  min-width: 0;
 }
 
 kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   min-width: 32px;
+  min-height: 32px;
   padding: var(--space-8);
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
@@ -1590,6 +1646,7 @@ kbd {
   font-family: var(--font-mono);
   font-size: var(--fs-12);
   font-weight: var(--weight-medium);
+  line-height: 1;
   text-align: center;
 }
 
@@ -1713,14 +1770,14 @@ kbd {
 }
 
 
-/* ---- Legacy Exam Tracker: tokenized for theme compatibility; full remodel stays in Sprint 3 ---- */
+/* ---- Exam Tracker ---- */
 .exams-container {
-  padding: var(--space-24);
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-24);
 }
 
 .exams-header {
@@ -1728,19 +1785,30 @@ kbd {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-12);
+  gap: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--border);
+}
+
+.exams-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
 }
 
 .exams-title {
   margin: 0;
-  font-size: var(--fs-20);
-  font-weight: var(--weight-semibold);
-  line-height: 1.2;
   color: var(--text);
+  font-size: var(--text-heading-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading-sm);
+  letter-spacing: var(--tracking-heading-sm);
+  overflow-wrap: anywhere;
 }
 
 .exams-subtitle {
-  margin-top: var(--space-8);
+  margin: 0;
   color: var(--text-2);
   font-size: var(--fs-13);
   line-height: 1.45;
@@ -1751,30 +1819,39 @@ kbd {
   gap: var(--space-8);
   align-items: center;
   flex-wrap: wrap;
+  min-width: 0;
+}
+
+.exam-time-toggle {
+  margin-right: 0;
 }
 
 .next-exam-banner {
-  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 55%, var(--surface));
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--cbor, var(--border-strong));
-  border-radius: var(--radius-card);
-  padding: var(--space-16);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
   flex-wrap: wrap;
+  min-width: 0;
+  padding: var(--space-16);
+  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 24%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--cbor, var(--border-strong)) 42%, var(--border));
+  border-left: 4px solid var(--cbor, var(--border-strong));
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-key);
 }
 
 html.dark .next-exam-banner {
-  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 14%, var(--surface));
+  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--cbor, var(--border-strong)) 32%, var(--border));
+  border-left-color: var(--cbor, var(--border-strong));
 }
 
 .next-exam-banner .banner-info {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -1782,7 +1859,7 @@ html.dark .next-exam-banner {
   color: var(--text-2);
   font-size: var(--fs-11);
   font-weight: var(--weight-semibold);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -1791,24 +1868,62 @@ html.dark .next-exam-banner {
   color: var(--text);
   font-size: var(--fs-18);
   font-weight: var(--weight-semibold);
-  line-height: 1.25;
+  line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+.next-exam-banner .banner-course .category-badge {
+  vertical-align: middle;
 }
 
 .next-exam-banner .banner-meta {
   color: var(--text-2);
   font-size: var(--fs-13);
-  line-height: 1.4;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.next-exam-banner .banner-meta strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
 }
 
 .next-exam-banner .banner-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 40px;
   padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  background: var(--primary-bg);
-  color: var(--primary-text);
+  background: var(--surface-3);
+  color: var(--text);
   font-size: var(--fs-12);
   font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
   white-space: nowrap;
+}
+
+.next-exam-banner .banner-countdown.tomorrow {
+  background: var(--accent-tint);
+  border-color: var(--accent-strong);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+
+.next-exam-banner .banner-countdown.today {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.next-exam-banner .banner-countdown.passed {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-2);
 }
 
 .exams-grid {
@@ -1816,6 +1931,7 @@ html.dark .next-exam-banner {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
   gap: var(--space-16);
   width: 100%;
+  min-width: 0;
 }
 
 .exam-card {
@@ -1823,10 +1939,11 @@ html.dark .next-exam-banner {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
-  padding: var(--space-16);
+  min-width: 0;
   overflow: hidden;
-  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 55%, var(--surface));
-  border: 1px solid var(--border);
+  padding: var(--space-16);
+  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 24%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--cbor, var(--border-strong)) 36%, var(--border));
   border-left: 4px solid var(--cbor, var(--border-strong));
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-key);
@@ -1852,14 +1969,15 @@ html.dark .exam-card {
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .exam-duration-pill {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
+  min-height: 24px;
   padding: 0 var(--space-8);
-  min-height: 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius-badge);
   background: var(--surface-2);
@@ -1879,9 +1997,10 @@ html.dark .exam-card {
 .exam-card-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-8);
   flex-wrap: wrap;
+  min-width: 0;
   padding-right: var(--space-40);
 }
 
@@ -1890,48 +2009,54 @@ html.dark .exam-card {
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap;
+  min-width: 0;
   color: var(--text);
   font-size: var(--fs-13);
   font-weight: var(--weight-medium);
+  line-height: 1.4;
 }
 
 .exam-weekday {
-  display: inline-block;
-  padding: 0 var(--space-8);
+  display: inline-flex;
+  align-items: center;
   min-height: 20px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--border);
   border-radius: var(--radius-badge);
-  background: color-mix(in srgb, var(--cbg, var(--color-mist)) 70%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--cbor, var(--border-strong)) 36%, var(--border));
+  background: var(--surface-3);
   color: var(--text);
   font-size: var(--fs-11);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.05em;
-  line-height: 20px;
+  line-height: 1;
   text-transform: uppercase;
-}
-
-html.dark .exam-weekday {
-  background: color-mix(in srgb, var(--cbor, var(--border-strong)) 18%, var(--surface-2));
-  border-color: var(--border);
-  color: var(--text);
+  white-space: nowrap;
 }
 
 .exam-date-num {
   color: var(--text);
+  font-size: var(--fs-14);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .exam-be-year {
-  color: var(--text-3);
-  font-size: var(--fs-12);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
   font-weight: var(--weight-regular);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .exam-countdown {
   display: inline-flex;
   align-items: center;
-  min-height: 20px;
+  justify-content: center;
+  min-height: 24px;
   padding: 0 var(--space-8);
+  border: 1px solid transparent;
   border-radius: var(--radius-badge);
   font-size: var(--fs-11);
   font-weight: var(--weight-semibold);
@@ -1943,24 +2068,27 @@ html.dark .exam-weekday {
 
 .exam-countdown.upcoming {
   background: var(--surface-3);
+  border-color: var(--border);
   color: var(--text);
 }
 
 .exam-countdown.tomorrow {
   background: var(--accent-tint);
+  border-color: var(--accent-strong);
   color: var(--text);
   box-shadow: inset 0 0 0 1px var(--accent-strong);
 }
 
 .exam-countdown.today {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--accent-ink);
 }
 
 .exam-countdown.passed {
   background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-3);
+  border-color: var(--border);
+  color: var(--text-2);
 }
 
 .exam-code-row {
@@ -1968,6 +2096,7 @@ html.dark .exam-weekday {
   align-items: center;
   gap: var(--space-8);
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .exam-code {
@@ -1975,6 +2104,7 @@ html.dark .exam-weekday {
   font-size: var(--fs-18);
   font-weight: var(--weight-semibold);
   line-height: 1.25;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -1982,14 +2112,15 @@ html.dark .exam-weekday {
   color: var(--text-2);
   font-size: var(--fs-14);
   font-weight: var(--weight-medium);
-  line-height: 1.4;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .exam-meta-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-8) var(--space-12);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-16);
+  min-width: 0;
   padding: var(--space-12);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
@@ -2016,33 +2147,39 @@ html.dark .exam-weekday {
 .exam-meta-val {
   color: var(--text);
   font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .exam-meta-item.full-width {
   grid-column: 1 / -1;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
 }
 
 .exam-card-delete {
   position: absolute;
   top: var(--space-8);
   right: var(--space-8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
   height: 40px;
   min-height: 40px;
   padding: 0;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--text-3);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: var(--fs-18);
   line-height: 1;
 }
 
 .exam-card-delete:hover {
-  background: var(--accent-tint);
-  border-color: var(--border);
+  background: var(--surface-3);
+  border-color: var(--border-strong);
   color: var(--text);
 }
 
@@ -2051,19 +2188,61 @@ html.dark .exam-weekday {
   flex-direction: column;
   align-items: center;
   gap: var(--space-12);
-  max-width: 520px;
-  margin: var(--space-32) auto;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin: var(--space-24) auto;
   padding: var(--space-40) var(--space-24);
-  border: 1px dashed var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-card-lg);
-  background: var(--surface);
+  background: var(--surface-2);
   text-align: center;
   box-shadow: var(--shadow-key);
 }
 
 .exams-empty-state .empty-icon {
-  font-size: var(--text-heading);
-  line-height: 1;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-icon);
+  background: var(--surface);
+  color: transparent;
+  font-size: var(--fs-11);
+  box-shadow: var(--shadow-key);
+}
+
+.exams-empty-state .empty-icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 26px;
+  height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-badge);
+  background:
+    linear-gradient(var(--border), var(--border)) center 24px / 12px 1px no-repeat,
+    linear-gradient(var(--border), var(--border)) center 28px / 8px 1px no-repeat,
+    linear-gradient(to bottom, var(--accent) 0 4px, var(--surface) 4px);
+  transform: translate(-50%, -50%);
+}
+
+.exams-empty-state .empty-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 5px;
+  border-left: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  transform: translate(-50%, -30%) rotate(-45deg);
 }
 
 .exams-empty-state h3 {
@@ -2072,6 +2251,7 @@ html.dark .exam-weekday {
   font-size: var(--fs-20);
   font-weight: var(--weight-semibold);
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .exams-empty-state p {
@@ -2079,7 +2259,7 @@ html.dark .exam-weekday {
   margin: 0;
   color: var(--text-2);
   font-size: var(--fs-14);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .exams-empty-state .empty-actions {
@@ -2087,18 +2267,22 @@ html.dark .exam-weekday {
   gap: var(--space-8);
   flex-wrap: wrap;
   justify-content: center;
+  width: 100%;
   margin-top: var(--space-8);
 }
 
 .exam-import-dialog {
-  max-width: 600px;
   width: 100%;
+  max-width: 600px;
 }
 
 .exam-study-gap {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--space-8);
+  width: fit-content;
+  max-width: 100%;
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--border);
   border-radius: var(--radius-badge);
@@ -2106,30 +2290,37 @@ html.dark .exam-weekday {
   color: var(--text-2);
   font-size: var(--fs-12);
   font-weight: var(--weight-medium);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .exam-study-gap .gap-icon {
   flex-shrink: 0;
-  opacity: 0.85;
+  font-size: var(--fs-12);
+  line-height: 1;
+}
+
+.exam-study-gap .gap-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .exam-study-gap.normal {
   background: var(--surface-2);
   border-color: var(--border);
-  color: var(--text);
+  color: var(--text-2);
 }
 
 .exam-study-gap.tight {
   background: var(--accent-tint);
   border-color: var(--accent-strong);
   color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
 }
 
 .exam-study-gap.first {
   background: var(--surface-3);
-  border-color: var(--border);
-  color: var(--text-2);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .exam-cheatsheet-row,
@@ -2138,24 +2329,28 @@ html.dark .exam-weekday {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-8);
+  min-width: 0;
 }
 
 .cheatsheet-pill,
 .calculator-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-8);
   min-height: 40px;
+  max-width: 100%;
   padding: var(--space-8) var(--space-12);
   border: 1px solid var(--border);
-  border-radius: var(--radius-badge);
+  border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text-2);
   font-size: var(--fs-12);
   font-weight: var(--weight-medium);
-  line-height: 1.35;
+  line-height: 1.4;
   text-align: left;
   white-space: normal;
+  box-shadow: none;
 }
 
 .cheatsheet-pill:hover,
@@ -2172,38 +2367,66 @@ html.dark .exam-weekday {
   color: var(--text);
 }
 
+.cheatsheet-pill.allowed:hover,
+.calculator-pill.allowed:hover {
+  background: color-mix(in srgb, var(--surface-3) 78%, var(--surface));
+  border-color: var(--text-3);
+  color: var(--text);
+}
+
 .cheatsheet-pill.not-allowed,
 .calculator-pill.not-allowed {
   background: var(--surface-2);
   border-color: var(--border-strong);
+  color: var(--text-2);
+}
+
+.cheatsheet-pill.not-allowed:hover,
+.calculator-pill.not-allowed:hover {
+  background: var(--surface-3);
+  border-color: var(--text-3);
   color: var(--text);
 }
 
 .cheatsheet-pill.open-book {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
+  background: var(--accent-tint);
+  border-color: var(--accent-strong);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+
+.cheatsheet-pill.open-book:hover {
+  background: color-mix(in srgb, var(--accent-tint) 82%, var(--surface-3));
+  border-color: var(--accent-strong);
   color: var(--text);
 }
 
 .cheatsheet-pill.unset,
 .calculator-pill.unset {
-  background: transparent;
+  background: var(--surface);
   border-color: var(--border-strong);
   border-style: dashed;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .cheatsheet-pill.unset:hover,
 .calculator-pill.unset:hover {
   background: var(--surface-2);
   border-color: var(--text-3);
+  border-style: solid;
   color: var(--text);
 }
 
 .pill-sym {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  min-width: var(--space-16);
   font-size: var(--fs-12);
+  font-weight: var(--weight-semibold);
   line-height: 1;
+  text-align: center;
 }
 
 .pill-text {
@@ -2224,11 +2447,11 @@ html.dark .exam-weekday {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--space-8);
+  gap: var(--space-12);
   width: 100%;
   min-height: 40px;
-  padding: var(--space-12) var(--space-16);
-  border: 1px solid var(--border-strong);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text);
@@ -2237,39 +2460,67 @@ html.dark .exam-weekday {
   line-height: 1.4;
   text-align: left;
   white-space: normal;
+  box-shadow: none;
 }
 
 .cheatsheet-opt-btn:hover,
 .calculator-opt-btn:hover {
   background: var(--surface-3);
-  border-color: var(--text-3);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .cheatsheet-opt-btn.active,
 .calculator-opt-btn.active {
   background: var(--accent-tint);
   border-color: var(--accent-strong);
+  color: var(--text);
   box-shadow: inset 0 0 0 1px var(--accent-strong);
   font-weight: var(--weight-semibold);
 }
 
+.cheatsheet-opt-btn.active:hover,
+.calculator-opt-btn.active:hover {
+  background: color-mix(in srgb, var(--accent-tint) 82%, var(--surface-3));
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+
 .cheatsheet-opt-btn .opt-icon,
 .calculator-opt-btn .opt-icon {
-  flex-shrink: 0;
-  width: 16px;
-  font-size: var(--fs-14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--space-24);
+  width: var(--space-24);
+  height: var(--space-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-badge);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-12);
   font-weight: var(--weight-semibold);
+  line-height: 1;
   text-align: center;
+}
+
+.cheatsheet-opt-btn.active .opt-icon,
+.calculator-opt-btn.active .opt-icon {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cheatsheet-opt-btn .opt-label,
+.calculator-opt-btn .opt-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cheatsheet-dialog,
 .calculator-dialog {
-  max-width: 460px;
   width: 100%;
-}
-
-.exam-time-toggle {
-  margin-right: var(--space-8);
+  max-width: 460px;
 }
 
 .permission-note-form {
@@ -2277,36 +2528,44 @@ html.dark .exam-weekday {
 }
 
 .field-label {
+  display: block;
   color: var(--text-2);
   font-size: var(--fs-12);
   font-weight: var(--weight-medium);
+  letter-spacing: 0.01em;
 }
 
 .raw-exam-textarea {
+  display: block;
   width: 100%;
-  min-height: 150px;
+  min-height: 160px;
   padding: var(--space-12);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: var(--fs-13);
-  line-height: 1.5;
+  font-size: var(--fs-12);
+  line-height: 1.55;
   resize: vertical;
 }
 
 .exam-import-note {
-  color: var(--text-3);
+  display: block;
+  padding: var(--space-12);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: var(--fs-12);
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .form input.permission-note-input {
   width: 100%;
+  padding: var(--space-8) var(--space-12);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
-  padding: var(--space-8) var(--space-12);
   background: var(--surface-2);
   color: var(--text);
   font-size: var(--fs-13);

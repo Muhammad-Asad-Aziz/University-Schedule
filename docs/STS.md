@@ -1,7 +1,7 @@
 # Software Test Specification (STS)
 
 **Project:** University-Schedule ("Schedule Maker")
-**Version covered:** 2.8.0 (working tree)
+**Version covered:** 2.8.0 (Sprint 2 shell/Schedule remodel deployed in `bc5a2d2`, v15; Sprint 3 Exam Tracker/dialog work planned)
 **Document date:** 2026-12-26
 **Inputs:** `docs/SRS.md`, `docs/SDS.md`, `src/` implementation, `scripts/build.mjs`, `specs/ui-redesign-dark.md`
 
@@ -19,7 +19,7 @@ This document defines how the requirements in `docs/SRS.md` are verified and tra
 | CI | None (no `.github/workflows` in repo). |
 | Manual browser testing | Required baseline for all UI, sync, and PWA behaviour. |
 | Executed Sprint 1 evidence | Recorded in §6.2 (check/build, browser smoke, storage/canonical/conflict mocks, service-worker update); still no automated suite. |
-| Executed Sprint 2 evidence | Recorded in §6.3 (v15 check/build, CSS/token/motion audit, theme/elevation, 25-color contrast/layout, current-class/narrow-grid/reduced-motion, regression/responsive/modal, Delivery Gate); still no automated suite. |
+| Executed Sprint 2 evidence | Recorded in §6.3 (v15 check/build, CSS/token/motion audit, theme/elevation, 25-color contrast/layout, current-class/narrow-grid/reduced-motion, regression/responsive/modal, Delivery Gate, Gate 3 deploy + live GitHub Pages verification in `bc5a2d2`); still no automated suite. |
 | Test environment | Local static server (`npm start` → `npx serve .` at repo root), modern Chrome/Edge/Firefox/Safari, optional Supabase test project/table. |
 
 **Recommendation (requires user approval before adding dependencies/scripts):** use Node's built-in `node --test` for pure functions extracted/exposed for testing (parser, date/duration/countdown/study-gap, merge, validation, course matching), plus Playwright (already available as MCP/tooling; not an npm dependency of this repo) for browser flows. Do not add dependencies silently.
@@ -33,7 +33,7 @@ This document defines how the requirements in `docs/SRS.md` are verified and tra
 | **L2 — UI / integration** | Schedule, profiles, modals, import/export, exam tracker rendering, responsive | Browser (Playwright/Chrome DevTools MCP or manual) | Every UI/behavior change. |
 | **L3 — Sync/cloud** | Auth, revision sync, conflicts, merge, offline/online | Browser + Supabase test project | Any sync/auth change. |
 | **L4 — PWA/offline** | Service worker cache, offline reload, update, install | Browser with DevTools Application/Network | Any SW/manifest/build change. |
-| **L5 — Redesign visual/regression** | `specs/ui-redesign-dark.md` tokens, contrast, responsiveness, antislop gate | Browser screenshots + CSS/token audit + antislop Delivery Gate | Sprint 2 schedule/theme scope executed (§6.3); extend/repeat for Sprint 3 exam surfaces and Sprint 4 release. |
+| **L5 — Redesign visual/regression** | `specs/ui-redesign-dark.md` tokens, contrast, responsiveness, antislop gate | Browser screenshots + CSS/token audit + antislop Delivery Gate | Sprint 2 schedule/theme scope executed (§6.3) and live-verified in `bc5a2d2`; extend/repeat for Sprint 3 exam surfaces and Sprint 4 release. |
 
 ### 1.2 Completion (exit) criteria
 
@@ -86,7 +86,7 @@ A change is test-complete when:
 |---|---|---|---|---|
 | TC-001 | NFR-010, NFR-012 | Ready — CLI | Run `npm run check`. | Exit code 0; no syntax errors reported for `src/app.js` or `src/service-worker.js`. |
 | TC-002 | NFR-001, NFR-002, NFR-010, NFR-012 | Ready — CLI | Run `npm run build`. Inspect `package.json` and generated root files. | Exit 0; `app.min.js`, `styles.min.css`, `index.html`, `service-worker.js` regenerated; no runtime framework/dependency added; sizes remain in the same order of magnitude (baseline: `app.min.js` ≈68 KB, `styles.min.css` ≈28 KB, `index.html` ≈22 KB; recorded Sprint 2 final build: `app.min.js` 70,042 B, `styles.min.css` 41,563 B, `index.html` 20,176 B, `service-worker.js` 1,866 B). |
-| TC-003 | NFR-012 | Ready — CLI | From source/root aligned at vN, run `npm run build:bump` (Sprint 1 recorded run started from source HTML `?v=10` / SW v13); inspect source and generated root `index.html` and `service-worker.js`. | Log reports next version `v(N+1)`; both `src/` and root HTML have `styles.min.css?v=next` and `app.min.js?v=next`; both `src/` and root SW have `schedule-maker-vnext`; source and root stay aligned across later plain `npm run build` runs. Recorded Sprint 1 result: v14 in `src/index.html`, `index.html`, `src/service-worker.js`, and `service-worker.js`. Recorded Sprint 2 result: v15 in all four files with plain `npm run build` keeping v15 aligned (uncommitted at Gate 2). |
+| TC-003 | NFR-012 | Ready — CLI | From source/root aligned at vN, run `npm run build:bump` (Sprint 1 recorded run started from source HTML `?v=10` / SW v13); inspect source and generated root `index.html` and `service-worker.js`. | Log reports next version `v(N+1)`; both `src/` and root HTML have `styles.min.css?v=next` and `app.min.js?v=next`; both `src/` and root SW have `schedule-maker-vnext`; source and root stay aligned across later plain `npm run build` runs. Recorded Sprint 1 result: v14 in `src/index.html`, `index.html`, `src/service-worker.js`, and `service-worker.js`. Recorded Sprint 2 result: v15 in all four files with plain `npm run build` keeping v15 aligned; deployed in commit `bc5a2d2` and served live at v15. |
 | TC-004 | NFR-010, NFR-012 | Ready — CLI / review | Compare root `index.html`, `service-worker.js` against `src/` outputs; inspect `src/app.js` section headers. | Root artifacts match build outputs (no hand edits); all 13 required section headers exist in order; no new globals beyond existing module state. |
 
 ### 4.2 Schedule, profiles, and preferences (L2)
@@ -188,7 +188,7 @@ A change is test-complete when:
 
 ### 4.7 Redesign test cases (`specs/ui-redesign-dark.md`)
 
-These cases verify NFR-014–NFR-018 and BR-009. The **Sprint 2 token/theme/shell/Schedule/modal scope is verified** (evidence in §6.3, 2026-12-26); exam-card/banner/pill restyling and inner non-class dialog content remain **Sprint 3**, and focus trap/keyboard move remains **Sprint 4** (`D-08`).
+These cases verify NFR-014–NFR-018 and BR-009. The **Sprint 2 token/theme/shell/Schedule/modal scope is verified, deployed in `bc5a2d2`, and live-verified** (evidence in §6.3, 2026-12-26); exam-card/banner/pill restyling and inner non-class dialog content remain **Sprint 3**, and focus trap/keyboard move remains **Sprint 4** (`D-08`).
 
 | ID | Requirements | State | Steps / input | Expected result |
 |---|---|---|---|---|
@@ -320,7 +320,7 @@ These cases verify NFR-014–NFR-018 and BR-009. The **Sprint 2 token/theme/shel
 
 ## 6. Known failures / gaps and verification backlog
 
-No automated test suite is configured yet; the following register tracks gaps from `docs/SDS.md` §11. Sprint 1 resolved `D-01`, `D-03`, `D-04`, `D-05`, `D-09`, and `D-11`; Sprint 2 (uncommitted, 2026-12-26) partially resolved `D-07` and `D-12` for the shell/Schedule scope and kept `D-05` at v15; the remaining rows stay open. Executed Sprint 1 evidence is recorded in §6.2 and Sprint 2 evidence in §6.3.
+No automated test suite is configured yet; the following register tracks gaps from `docs/SDS.md` §11. Sprint 1 resolved `D-01`, `D-03`, `D-04`, `D-05`, `D-09`, and `D-11`; Sprint 2 (deployed in `bc5a2d2`, 2026-12-26) partially resolved `D-07` and `D-12` for the shell/Schedule scope and kept `D-05` at v15; the remaining rows stay open. Executed Sprint 1 evidence is recorded in §6.2 and Sprint 2 evidence in §6.3.
 
 | Gap / Defect | Related TC / requirement | Action |
 |---|---|---|
@@ -328,14 +328,14 @@ No automated test suite is configured yet; the following register tracks gaps fr
 | **Open** — D-02: `.upsert({user_id,...})` relies on conflict target being `user_id`; no `onConflict` passed. | TC-042, TC-043, TC-046, TC-048 | Verify PK/unique constraint and RLS in Supabase; add integration test; fix if needed. |
 | **Resolved (Sprint 1)** — D-03: Conflict detection sets both badges to `Conflict`/`.status-conflict`; dismiss keeps `Conflict`; next sync reopens; choices finish on real status; unused state removed. | TC-045, TC-052 | No action. |
 | **Resolved (Sprint 1)** — D-04: SW `message` listener handles `{type:"SKIP_WAITING"}`. | TC-083 | No action. |
-| **Resolved (Sprint 1/2)** — D-05: source/root versions aligned at v15 (Sprint 2; Sprint 1 recorded v14); `build:bump` writes bumped values to source and root and plain `build` keeps them aligned. | TC-003 | No action; bump and commit source + root artifacts together on shipping changes. |
+| **Resolved (Sprint 1/2)** — D-05: source/root versions aligned at v15 (Sprint 2; Sprint 1 recorded v14), deployed in `bc5a2d2`; `build:bump` writes bumped values to source and root and plain `build` keeps them aligned. | TC-003 | No action; bump and commit source + root artifacts together on shipping changes. |
 | **Open** — D-06: No automated tests/CI. | All TCs | Get approval for runner (`node:test` + Playwright) and optional GitHub Actions workflow; convert L1 cases to automated tests first. |
-| **Partially resolved (Sprint 2)** — D-07: token system, derived light theme, shell, Schedule grid/agenda/badges/class modal/color picker implemented and verified; 17/20 `specs/ui-redesign-dark.md` boxes checked; Delivery Gate PASS. Exam Tracker dark/coral restyle and inner non-class dialogs remain Sprint 3. | TC-100–TC-104 | Sprint 3 restyles Exam Tracker surfaces/dialogs and completes remaining TC-100–TC-104 items. |
+| **Partially resolved (Sprint 2)** — D-07: token system, derived light theme, shell, Schedule grid/agenda/badges/class modal/color picker implemented, deployed in `bc5a2d2`, and live-verified; 17/20 `specs/ui-redesign-dark.md` boxes checked; Delivery Gate PASS. Exam Tracker dark/coral restyle and inner non-class dialogs remain Sprint 3. | TC-100–TC-104 | Sprint 3 restyles Exam Tracker surfaces/dialogs and completes remaining TC-100–TC-104 items. |
 | **Open** — D-08: No modal focus trap/restore; drag has no keyboard move alternative. Not changed in Sprint 2 (out of scope). | TC-085 | Sprint 4: add focus management and keyboard-accessible move controls or document accepted limitation. |
 | **Resolved (Sprint 1)** — D-09: guarded storage helpers catch quota/security errors, toast + sticky `Not saved`, restore/withhold tracking flags. | TC-095 | No action. |
 | **Open** — D-10: Merge is union; deletions can resurrect across devices/merge. | TC-048 | Confirm acceptable business semantics (FR-041) or design tombstones. |
 | **Resolved (Sprint 1)** — D-11: canonical key-order-insensitive equality in `isDataDifferent()`. | TC-044, TC-045, TC-094 | No action. |
-| **Partially resolved (Sprint 2)** — D-12: reduced-motion `!important` removed (motion only in `prefers-reduced-motion: no-preference`, verified at 1440/375); manual version sync (footer `V2.8.0` / `package.json` 2.8.0) remains open for Sprint 4. | TC-085, TC-104, TC-080 | Sprint 4 version checklist and release bump. |
+| **Partially resolved (Sprint 2)** — D-12: reduced-motion `!important` removed (motion only in `prefers-reduced-motion: no-preference`, verified at 1440/375 in deployed `bc5a2d2`); manual version sync (footer `V2.8.0` / `package.json` 2.8.0) remains open for Sprint 4. | TC-085, TC-104, TC-080 | Sprint 4 version checklist and release bump. |
 
 ### 6.1 First automation targets (when runner is approved)
 
@@ -364,7 +364,7 @@ These checks were run in the working tree using the built root app; no automated
 
 ### 6.3 Executed verification evidence (Sprint 2, 2026-12-26)
 
-These checks were run against the built root app served locally at `http://127.0.0.1:4173/index.html` in Chromium via Playwright; verification scripts live only under `C:/TEMP/opencode/`. No automated test runner or npm dependency was added. The working tree is **uncommitted** (v15) and no deploy was performed.
+These checks were run against the built root app served locally at `http://127.0.0.1:4173/index.html` in Chromium via Playwright; verification scripts live only under `C:/TEMP/opencode/`. No automated test runner or npm dependency was added. Sprint 2 was subsequently committed as `bc5a2d2`, pushed to `origin/main`, and verified live on GitHub Pages (live row below).
 
 | Check | Command / method | Result |
 |---|---|---|
@@ -377,5 +377,6 @@ These checks were run against the built root app served locally at `http://127.0
 | Exam-tab token smoke, hidden states | Playwright: account modal, sample exams, future-dated exam fixture, tabs/panels/delete-button state probes at 1440 and 375 | Status `Saved locally`; account modal `role="dialog"`, `aria-modal="true"`, fits; sample load renders 4 cards, 3 study-gap rows, 4 cheatsheet + 4 calculator pills, summary `4 exams scheduled`; future-dated fixture shows banner (`display: flex`) and count badge; `.is-hidden` computes `display: none` for panels, tab panes, delete button, exams empty/list/banner/count, and custom-color tab, while visible panels render; 375 exams view no page overflow and zero offscreen controls. Full exam visual restyle remains Sprint 3. |
 | Antislop Delivery Gate | Full gate walked against `DESIGN.md`; report in `specs/ui-redesign-dark.md` | PASS with Design Read "personal timetable workspace for a university student, Raycast-derived dark power-tool language, dial ENERGY 2 / RHYTHM 1 / MOTION 1"; all four blocks pass; reasons recorded for key shadow, coral accent, course-color mixing, course stripe, neutral badge chips, entrance/pulse motion, container query, monospace metadata, modal backdrop blur, derived light theme. Pre-existing Supabase CDN script in head noted as a Sprint 4 perf follow-up. |
 | Screenshots | `C:/TEMP/opencode/shots/` | Final schedule/modal/current screenshots captured and reviewed: `final-light-1440.png`, `final-dark-1440.png`, `final-light-1024.png`, `final-dark-1024.png`, `final-light-375.png`, `final-dark-375.png`, `final-light-375-modal.png`, `final-dark-375-modal.png`, `current-1024.png`; `final-exams-375.png` captured as the Sprint 3 baseline. |
+| Gate 3 deploy / live verification | Commit `bc5a2d2` pushed to `origin/main`; GitHub Pages `https://muhammad-asad-aziz.github.io/University-Schedule/` checked in Chromium at 1440×900 and 375×812 | Pre-deploy `npm run check` passed, `npm run build` succeeded, `audit-s2.mjs` returned `fail: []` with all versions v15, doc checkers passed. Live site served `styles.min.css?v=15`, `app.min.js?v=15`, and `service-worker.js` v15 with HTTP 200; zero console/page errors and no failed requests. Default light body `rgb(241, 241, 241)`; seeded `Blank` and `Computer Engineering` profiles; CE 9 grid blocks / 9 agenda items; 1440px grid visible with no overflow; 375px agenda 9 visible items with no overflow; dark toggle persisted after reload (`html.dark`, body `rgb(4, 5, 6)`, `#addClassBtn` `rgb(230, 230, 230)` bg / `rgb(69, 70, 71)` text, inset key shadow stack); service worker activated with cache `schedule-maker-v15`, no waiting/installing worker. |
 | Minimal source deviations | `git diff -U2 -- src/app.js src/index.html src/service-worker.js`; section-header check | `src/app.js` contains only two changes: grid rows `48px repeat(${days.length}, minmax(120px, auto))` (prevents card clipping) and `beginDrag()` capturing `const block = event.currentTarget` before `requestAnimationFrame` (fixes pre-existing drag null `classList` TypeError). `src/index.html` and `src/service-worker.js` change only the cache version to v15. All 13 `src/app.js` section headers remain in order; no new globals, dependencies, fonts, images, or localStorage keys. |
-| Pending / out of scope | Scope review at Gate 2 | Exam Tracker visual restyle and inner content of exam import/cheatsheet/calculator/account/conflict/shortcuts dialogs remain Sprint 3; modal focus trap/keyboard reschedule (`D-08`) and PWA install prompt verification remain Sprint 4; `D-02`, `D-06`, `D-10` untouched; no commit, push, or deploy performed. |
+| Deployed / remaining scope | Gate 3 deploy and Gate 4 closure | Sprint 2 deployed in `bc5a2d2` and live-verified. Exam Tracker visual restyle and inner content of exam import/cheatsheet/calculator/account/conflict/shortcuts dialogs remain Sprint 3; modal focus trap/keyboard reschedule (`D-08`), PWA install prompt verification, and release version work (`D-12`) remain Sprint 4; `D-02`, `D-06`, `D-10` untouched. |
